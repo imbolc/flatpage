@@ -1,4 +1,4 @@
-//! Error types for page loading and directory scanning.
+//! Error types for page loading.
 
 use std::{io, path::PathBuf};
 
@@ -13,24 +13,6 @@ pub enum Error {
         #[source]
         source: markdown_frontmatter::Error,
         /// The path to the file
-        path: PathBuf,
-    },
-    /// Failed to read a directory.
-    #[error("failed to read directory: {path}")]
-    ReadDir {
-        /// The underlying I/O error
-        #[source]
-        source: io::Error,
-        /// The path to the directory being read
-        path: PathBuf,
-    },
-    /// Failed to read path metadata.
-    #[error("failed to read filesystem metadata: {path}")]
-    ReadMetadata {
-        /// The underlying I/O error
-        #[source]
-        source: io::Error,
-        /// The path whose metadata could not be read
         path: PathBuf,
     },
     /// Failed to read a file.
@@ -51,22 +33,6 @@ impl Error {
         path: impl Into<PathBuf>,
     ) -> Self {
         Self::ParseFrontmatter {
-            source,
-            path: path.into(),
-        }
-    }
-
-    /// Creates a directory-reading error for the given path.
-    pub fn read_dir(source: io::Error, path: impl Into<PathBuf>) -> Self {
-        Self::ReadDir {
-            source,
-            path: path.into(),
-        }
-    }
-
-    /// Creates a filesystem metadata error for the given path.
-    pub fn read_metadata(source: io::Error, path: impl Into<PathBuf>) -> Self {
-        Self::ReadMetadata {
             source,
             path: path.into(),
         }
